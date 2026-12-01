@@ -16,16 +16,13 @@ import (
 	// maintained set of TLS roots for any potential TLS client requests
 	_ "golang.org/x/crypto/x509roots/fallback"
 
+	"gvisor.dev/gvisor/pkg/tcpip/stack"
+
 	"github.com/usbarmory/go-net"
 )
 
-// This example starts TCP/IP networking on all available network
-// interfaces (either USB, Ethernet or both), for simplicity each NIC
-// is assigned the same IP address and its own gVisor stack.
-//
-// For more advanced use cases gVisor supports sharing a single stack across
-// different NIC IDs and routing while this example simply clones interface
-// configuration and stack.
+// The primary interface TCP/IP networking is configured with the following
+// parameters.
 var (
 	Banner   = fmt.Sprintf("%s/%s (%s)", runtime.GOOS, runtime.GOARCH, runtime.Version())
 	MAC      = "1a:55:89:a2:69:41"
@@ -36,10 +33,18 @@ var (
 	Resolver = "8.8.8.8:53"
 )
 
-func bindServices(stack gnet.Stack, newConsole newShellFn) (err error) {
+// On targets with two interfaces (e.g. USB and Ethernet) a single gVisor stack
+// is shared, the secondary interface (e.g. USB) gets a separate address and it
+// is treated as private (e.g. no default route).
+var (
+	PrivateIP   = "10.0.1.1"
+	sharedStack *stack.Stack
+)
+
+func bindServices(s gnet.Stack, newConsole newShellFn) (err error) {
 	// hook interface into Go runtime
 	net.SetDefaultNS([]string{Resolver})
-	net.SocketFunc = stack.Socket
+	net.SocketFunc = s.Socket
 
 	if newConsole != nil {
 		listenerSSH, err := net.Listen("tcp4", ":22")
@@ -65,8 +70,8 @@ func bindServices(stack gnet.Stack, newConsole newShellFn) (err error) {
 
 	SetupStaticWebAssets(Banner)
 
-	StartWebServer(listenerHTTP, IP, 80, false)
-	StartWebServer(listenerHTTPS, IP, 443, true)
+	StartWebServer(listenerHTTP, false)
+	StartWebServer(listenerHTTPS, true)
 
 	return
 }
@@ -74,7 +79,15 @@ func bindServices(stack gnet.Stack, newConsole newShellFn) (err error) {
 func initStack(newConsole newShellFn, dev gnet.NetworkDevice, services bool) (iface *gnet.Interface, err error) {
 	iface = &gnet.Interface{
 		NetworkDevice: dev,
-		Stack: newStack(),
+		Stack:         newStack(),
+	}
+
+	// shared stack only supports gVisor for now
+	if sharedStack != nil {
+		iface.Stack = &gnet.GVisorStack{
+			Stack: sharedStack,
+			NICID: gnet.NICID,
+		}
 	}
 
 	if err := iface.Init(IP+CIDR, MAC, Gateway); err != nil {

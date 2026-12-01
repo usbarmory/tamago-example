@@ -78,8 +78,8 @@ func tailscaleCmd(console *shell.Interface, arg []string) (res string, err error
 		return
 	}
 
-	network.StartWebServer(listenerHTTP, status.TailscaleIPs[0].String(), 80, false)
-	network.StartWebServer(listenerHTTPS, status.TailscaleIPs[0].String(), 443, true)
+	network.StartWebServer(listenerHTTP, false)
+	network.StartWebServer(listenerHTTPS, true)
 
 	return
 }

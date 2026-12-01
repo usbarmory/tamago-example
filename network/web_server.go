@@ -25,13 +25,13 @@ import (
 	"time"
 )
 
-func generateTLSCerts(address net.IP) ([]byte, []byte, error) {
+func generateTLSCerts() ([]byte, []byte, error) {
 	TLSCert := new(bytes.Buffer)
 	TLSKey := new(bytes.Buffer)
 
 	serial, _ := rand.Int(rand.Reader, big.NewInt(1<<63-1))
 
-	log.Printf("generating TLS keypair IP: %s, Serial: %X", address.String(), serial)
+	log.Printf("generating TLS keypair, serial:%X", serial)
 
 	validFrom, _ := time.Parse(time.RFC3339, "1981-01-07T00:00:00Z")
 	validUntil, _ := time.Parse(time.RFC3339, "2031-01-07T00:00:00Z")
@@ -41,9 +41,8 @@ func generateTLSCerts(address net.IP) ([]byte, []byte, error) {
 		Subject: pkix.Name{
 			Organization:       []string{"TamaGo Example"},
 			OrganizationalUnit: []string{"TamaGo test certificates"},
-			CommonName:         address.String(),
+			CommonName:         "TamaGo Example",
 		},
-		IPAddresses:        []net.IP{address},
 		SignatureAlgorithm: x509.ECDSAWithSHA256,
 		PublicKeyAlgorithm: x509.ECDSA,
 		NotBefore:          validFrom,
@@ -111,15 +110,15 @@ func SetupStaticWebAssets(banner string) {
 	http.Handle("/", http.StripPrefix("/", staticHandler))
 }
 
-func StartWebServer(listener net.Listener, addr string, port uint16, https bool) {
+func StartWebServer(listener net.Listener, https bool) {
 	var err error
 
 	srv := &http.Server{
-		Addr: addr + ":" + fmt.Sprintf("%d", port),
+		Addr: listener.Addr().String(),
 	}
 
 	if https {
-		TLSCert, TLSKey, err := generateTLSCerts(net.ParseIP(addr))
+		TLSCert, TLSKey, err := generateTLSCerts()
 
 		if err != nil {
 			log.Fatal("TLS cert|key error: ", err)
@@ -139,7 +138,7 @@ func StartWebServer(listener net.Listener, addr string, port uint16, https bool)
 		}
 	}
 
-	log.Printf("starting web server at %s:%d", addr, port)
+	log.Printf("starting web server at %s", listener.Addr())
 
 	go func() {
 		if https {

@@ -13,6 +13,9 @@ import (
 	"net"
 	"runtime/goos"
 
+	"gvisor.dev/gvisor/pkg/tcpip"
+	"gvisor.dev/gvisor/pkg/tcpip/stack"
+
 	"github.com/usbarmory/tamago/arm"
 	"github.com/usbarmory/tamago/arm/gic"
 	"github.com/usbarmory/tamago/soc/nxp/enet"
@@ -83,22 +86,49 @@ func Init(newConsole newShellFn, hasUSB bool, hasEth bool, nic **enet.ENET) (err
 	var eth *enet.ENET
 	var iface *gnet.Interface
 
-	if hasUSB {
+	switch {
+	// Ethernet (NIC 1 - Public), USB (NIC 2 - Private)
+	case hasEth && hasUSB:
+		// Both interfaces share a single gVisor stack, default IP and
+		// Gateway are set on Ethernet.
+		//
+		// The stack selection build tag is ignored as lneto stacks
+		// support a single address.
+		s := stack.New(gnet.DefaultStackOptions)
+
+		usbStack := &gnet.GVisorStack{
+			Stack: s,
+			NICID: gnet.NICID + 1,
+		}
+
+		iface = &gnet.Interface{
+			Stack: usbStack,
+		}
+
+		if err = iface.Init(PrivateIP+CIDR, MAC, ""); err != nil {
+			return fmt.Errorf("could not start USB network, %v", err)
+		}
+
+		// keep the default route on Ethernet
+		usbStack.Stack.RemoveRoutes(func(r tcpip.Route) bool {
+			return r.NIC == usbStack.NICID && r.Destination.Prefix() == 0
+		})
+
+		if err = initEthernetOverUSB(imx6ul.USB1, usbStack); err != nil {
+			return fmt.Errorf("could not initialize Ethernet over USB, %v", err)
+		}
+
+		usb = imx6ul.USB1
+		sharedStack = usbStack.Stack
+	case hasUSB:
 		usb = imx6ul.USB1
 
-		if iface, err = initStack(newConsole, nil, !hasEth); err != nil {
+		if iface, err = initStack(newConsole, nil, true); err != nil {
 			return fmt.Errorf("could not start network stack, %v", err)
 		}
 
 		if err = initEthernetOverUSB(usb, iface.Stack); err != nil {
 			return fmt.Errorf("could not initialize Ethernet over USB, %v", err)
-		}
-
-		// With both USB and Ethernet available each port gets its own
-		// separate stack, Go runtime network is kept on the latter.
-		if hasEth {
-			l, _ := iface.Stack.(*gnet.GVisorStack).ListenerTCP4(22)
-			StartSSHServer(l, newConsole)
 		}
 	}
 

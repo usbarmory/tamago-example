@@ -12,5 +12,5 @@ import (
 )
 
 func newStack() gnet.Stack {
-	return gnet.NewGVisorStack(1)
+	return gnet.NewGVisorStack(gnet.NICID)
 }
