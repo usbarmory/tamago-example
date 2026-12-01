@@ -15,10 +15,13 @@ import (
 	"github.com/usbarmory/tamago/soc/nxp/imx6ul"
 )
 
-var boardName string
+var (
+	boardModel uint32
+	boardName  string
+)
 
 func init() {
-	_, boardName = usbarmory.Model()
+	boardModel, boardName = usbarmory.Model()
 	Terminal = usbarmory.UART2
 
 	if !imx6ul.Native {
@@ -27,8 +30,8 @@ func init() {
 
 	I2C = append(I2C, usbarmory.I2C1)
 
-	switch boardName {
-	case "UA-MKII-β", "UA-MKII-γ":
+	switch boardModel {
+	case usbarmory.BETA, usbarmory.GAMMA, usbarmory.DELTA:
 		// On these models the standard serial console (UART2) is
 		// exposed through the debug accessory, which needs to be
 		// enabled.
