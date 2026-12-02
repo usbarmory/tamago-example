@@ -10,6 +10,8 @@ that can be found in the LICENSE file.
 	<meta charset="utf-8">
 	<title>tamago-example (browser)</title>
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/400.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/700.css">
 	<style>
 		html, body { margin: 0; height: 100%; background: #000; }
 		#terminal { height: 100%; padding: 8px; box-sizing: border-box; }
@@ -21,15 +23,39 @@ that can be found in the LICENSE file.
 	<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
 	<script>
-		const term = new Terminal({ cursorBlink: true, convertEol: true, scrollback: 10000 });
+		const font = {
+			family: '"JetBrains Mono", "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace',
+			size: 15,
+		};
+
+		const term = new Terminal({
+			cursorBlink: true,
+			convertEol: true,
+			scrollback: 10000,
+			fontFamily: font.family,
+			fontSize: font.size,
+			lineHeight: 1.2,
+		});
+
 		const fit = new FitAddon.FitAddon();
 
 		term.loadAddon(fit);
-		term.open(document.getElementById("terminal"));
-		fit.fit();
-		addEventListener("resize", () => fit.fit());
-		term.focus();
 		term.write("loading example.wasm...\r\n");
+
+		// The terminal measures its character cells when opened, therefore
+		// wait for the web font (falling back to system fonts on timeout).
+		Promise.race([
+			Promise.all([
+				document.fonts.load(`${font.size}px "JetBrains Mono"`),
+				document.fonts.load(`bold ${font.size}px "JetBrains Mono"`),
+			]),
+			new Promise((resolve) => setTimeout(resolve, 3000)),
+		]).catch(() => {}).then(() => {
+			term.open(document.getElementById("terminal"));
+			fit.fit();
+			addEventListener("resize", () => fit.fit());
+			term.focus();
+		});
 
 		// Go runs in a Web Worker, the terminal acts as its serial console
 		const worker = new Worker("worker.js");
