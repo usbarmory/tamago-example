@@ -258,6 +258,44 @@ Build and run the application executables as follows:
 make qemu TARGET=sifive_u
 ```
 
+Building and executing on WASM targets
+======================================
+
+| Target | Platform                              | Executing and debugging |
+|--------|---------------------------------------|-------------------------|
+| `wasm` | Web browser (`GOOS=js` `GOARCH=wasm`) | any modern web browser  |
+
+The hardware independent parts of the example can be compiled to WebAssembly to
+be executed within a browser tab, which is useful for trying out application
+code without any hardware, emulator or the TamaGo compiler.
+
+This target uses the standard [Go distribution](https://go.dev/dl/) and
+requires no TamaGo specific runtime support.
+
+Build the application and serve it on http://127.0.0.1:8080 as follows:
+
+```
+make wasm-serve
+```
+
+Alternatively `make wasm` only builds the `browser` directory, which can be
+served by any static web server (without network support).
+
+Browsers do not permit direct socket access, therefore the network stack used
+on bare metal also runs in the browser and exchanges its Ethernet frames over a
+WebSocket with `serve.go`, which provides user space NAT networking (similar to
+QEMU user networking) without requiring any privilege or host configuration.
+
+Outgoing TCP and UDP connections are performed by the host running
+`serve.go`, while the network services listed in _Operation_ are reachable
+through the following host port forwarding (see `serve.go -fwd`):
+
+```sh
+ssh -p 2222 127.0.0.1           # SSH
+curl http://127.0.0.1:8081      # HTTP
+curl -k https://127.0.0.1:8443  # HTTPS
+```
+
 Network stack
 =============
 

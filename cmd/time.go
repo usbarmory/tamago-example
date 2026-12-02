@@ -7,9 +7,6 @@ package cmd
 
 import (
 	"fmt"
-	"os"
-	"os/signal"
-	"syscall"
 	"time"
 )
 
@@ -32,27 +29,6 @@ func sleepTest() (tag string, res string) {
 	time.Sleep(sleep)
 
 	tag = fmt.Sprintf("timer sleep %s (actual %v)", sleep, time.Since(start))
-
-	return
-}
-
-func wakeTest() (tag string, res string) {
-	start := time.Now()
-
-	c := make(chan os.Signal, 1)
-	signal.Notify(c, syscall.SIGTRAP)
-	defer signal.Stop(c)
-
-	go func() {
-		time.Sleep(sleep)
-		signal.Relay(syscall.SIGTRAP)
-	}()
-
-	if <-c != syscall.SIGTRAP {
-		panic("unexpected signal")
-	}
-
-	tag = fmt.Sprintf("got signal after %v", time.Since(start))
 
 	return
 }

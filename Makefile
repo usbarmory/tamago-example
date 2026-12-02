@@ -116,7 +116,7 @@ endif
 
 GOFLAGS := -tags ${TAGS},${STACK},native -trimpath -ldflags "-s -w -T $(TEXT_START) -R 0x1000"
 
-.PHONY: clean qemu qemu-gdb
+.PHONY: clean qemu qemu-gdb wasm wasm-serve
 
 check_tamago:
 	@if [ "${TAMAGO}" == "" ] || [ ! -f "${TAMAGO}" ]; then \
@@ -127,6 +127,7 @@ check_tamago:
 clean:
 	@rm -fr $(APP) $(APP).bin $(APP).img $(APP).imx $(APP)-signed.imx $(APP).csf $(APP).dcd
 	@rm -fr cmd/*.yaml qemu.dtb tools/bios.bin tools/mbr.bin tools/mbr.lst
+	@rm -fr $(BROWSER_DIR)
 
 #### generic targets ####
 
@@ -299,3 +300,23 @@ $(APP): check_tamago qemu.dtb
 	cd $(CURDIR)/tools && ./build_riscv64_bios.sh
 
 endif
+
+#### WASM targets ####
+
+# The wasm target uses standard Go distribution (GOOS=js GOARCH=wasm), rather
+# than the TamaGo compiler, as only hardware independent code is included.
+
+GO ?= go
+BROWSER_DIR ?= browser
+BROWSER_ADDR ?= 127.0.0.1:8080
+
+wasm:
+	@mkdir -p $(BROWSER_DIR)
+	tools/browser/net/overlay.sh "$$($(GO) env GOROOT)" "$(CURDIR)/$(BROWSER_DIR)/.overlay"
+	GOFLAGS= GOOS=js GOARCH=wasm $(GO) build -overlay $(BROWSER_DIR)/.overlay/overlay.json -tags wasm,$(STACK) -trimpath -ldflags "-s -w" -o $(BROWSER_DIR)/$(APP).wasm
+	cp -f "$$($(GO) env GOROOT)/lib/wasm/wasm_exec.js" $(BROWSER_DIR)/
+	cp -f tools/browser/index.html tools/browser/worker.js tools/browser/fs.js $(BROWSER_DIR)/
+
+wasm-serve: wasm
+	GOFLAGS= $(GO) run tools/browser/serve.go -d $(BROWSER_DIR) -l $(BROWSER_ADDR)
+

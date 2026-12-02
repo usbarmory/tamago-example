@@ -13,26 +13,16 @@ import (
 	"regexp"
 	"runtime"
 	"runtime/debug"
-	"runtime/goos"
 	"runtime/pprof"
-	"sort"
 	"strconv"
-	"strings"
-	"sync"
 	"time"
 
 	"github.com/hako/durafmt"
 
 	"github.com/usbarmory/tamago-example/shell"
-	"github.com/usbarmory/tamago/dma"
 )
 
 var Terminal io.ReadWriter
-
-var (
-	once sync.Once
-	idle func(pollUntil int64)
-)
 
 func init() {
 	shell.Add(shell.Cmd{
@@ -50,12 +40,6 @@ func init() {
 	})
 
 	shell.Add(shell.Cmd{
-		Name: "halt",
-		Help: "halt the machine",
-		Fn:   haltCmd,
-	})
-
-	shell.Add(shell.Cmd{
 		Name: "stack",
 		Help: "goroutine stack trace (current)",
 		Fn:   stackCmd,
@@ -65,24 +49,6 @@ func init() {
 		Name: "stackall",
 		Help: "goroutine stack trace (all)",
 		Fn:   stackallCmd,
-	})
-
-	shell.Add(shell.Cmd{
-		Name:    "cpuidle",
-		Args:    1,
-		Pattern: regexp.MustCompile(`^cpuidle (on|off)$`),
-		Help:    "CPU idle time management control",
-		Syntax:  "(on|off)",
-		Fn:      cpuidleCmd,
-	})
-
-	shell.Add(shell.Cmd{
-		Name:    "dma",
-		Args:    1,
-		Pattern: regexp.MustCompile(`^dma(?: (free|used))?$`),
-		Help:    "show allocation of default DMA region",
-		Syntax:  "(free|used)?",
-		Fn:      dmaCmd,
 	})
 
 	shell.Add(shell.Cmd{
@@ -131,17 +97,6 @@ func exitCmd(console *shell.Interface, _ []string) (string, error) {
 	return "logout", io.EOF
 }
 
-func haltCmd(console *shell.Interface, _ []string) (string, error) {
-	fmt.Fprintf(console.Output, "Goodbye from %s/%s\n", runtime.GOOS, runtime.GOARCH)
-
-	time.AfterFunc(
-		100*time.Millisecond,
-		func() { goos.Exit(0) },
-	)
-
-	return "halted", io.EOF
-}
-
 func stackCmd(_ *shell.Interface, _ []string) (string, error) {
 	return string(debug.Stack()), nil
 }
@@ -151,58 +106,6 @@ func stackallCmd(_ *shell.Interface, _ []string) (string, error) {
 	pprof.Lookup("goroutine").WriteTo(buf, 1)
 
 	return buf.String(), nil
-}
-
-func cpuidleCmd(_ *shell.Interface, arg []string) (string, error) {
-	once.Do(func() {
-		idle = goos.Idle
-	})
-
-	switch arg[0] {
-	case "on":
-		goos.Idle = idle
-	case "off":
-		goos.Idle = nil
-	}
-
-	return "", nil
-}
-
-func dmaCmd(_ *shell.Interface, arg []string) (string, error) {
-	var res []string
-
-	if dma.Default() == nil {
-		return "no default DMA region is present", nil
-	}
-
-	dump := func(blocks map[uint]uint, tag string) string {
-		var r []string
-		var t uint
-
-		for addr, n := range blocks {
-			t += n
-			r = append(r, fmt.Sprintf("%#08x-%#08x %10d", addr, addr+n, n))
-		}
-
-		sort.Strings(r)
-		r = append(r, fmt.Sprintf("%21s %10d bytes %s", "", t, tag))
-
-		return strings.Join(r, "\n")
-	}
-
-	if arg[0] == "" || arg[0] == "free" {
-		if blocks := dma.Default().FreeBlocks(); len(blocks) > 0 {
-			res = append(res, dump(blocks, "free"))
-		}
-	}
-
-	if arg[0] == "" || arg[0] == "used" {
-		if blocks := dma.Default().UsedBlocks(); len(blocks) > 0 {
-			res = append(res, dump(blocks, "used"))
-		}
-	}
-
-	return strings.Join(res, "\n"), nil
 }
 
 func dateCmd(_ *shell.Interface, arg []string) (res string, err error) {
