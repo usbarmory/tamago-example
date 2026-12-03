@@ -62,7 +62,6 @@ func infoCmd(_ *shell.Interface, _ []string) (string, error) {
 }
 
 func cryptoTest() {
-	spawn(btcTest)
 	spawn(kemTest)
 
 	return

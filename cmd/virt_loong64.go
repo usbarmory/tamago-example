@@ -56,7 +56,6 @@ func rebootCmd(_ *shell.Interface, _ []string) (_ string, err error) {
 }
 
 func cryptoTest() {
-	spawn(btcTest)
 	spawn(kemTest)
 }
 

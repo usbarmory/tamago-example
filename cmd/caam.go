@@ -13,8 +13,10 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/sha512"
 	"fmt"
 	"log"
+	"math/big"
 	"strings"
 
 	"github.com/dustinxie/ecc"
@@ -78,37 +80,83 @@ func testCipherCAAM(keySize int, log *log.Logger) (err error) {
 	return
 }
 
-func testSignatureCAAM(log *log.Logger) (err error) {
-	hash := make([]byte, sha256.Size)
+func leadingZeroKey(curve elliptic.Curve) (priv *ecdsa.PrivateKey, err error) {
+	d := make([]byte, (curve.Params().BitSize+7)/8)
+
+	// leave d[0] zero, the result is always below the group order
+	if _, err = rand.Read(d[1:]); err != nil {
+		return
+	}
+
+	if priv, err = ecdsa.ParseRawPrivateKey(curve, d); err == nil {
+		return
+	}
+
+	// non-NIST curves (e.g. secp256k1)
+	priv = &ecdsa.PrivateKey{D: new(big.Int).SetBytes(d)}
+	priv.PublicKey.Curve = curve
+	priv.PublicKey.X, priv.PublicKey.Y = curve.ScalarBaseMult(d)
+
+	return priv, nil
+}
+
+func sign(name string, key *ecdsa.PrivateKey, size int, log *log.Logger) (err error) {
+	hash := make([]byte, size)
 	_, _ = rand.Read(hash)
 
-	priv, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	r, s, err := CAAM.Sign(priv, hash, nil)
+	r, s, err := CAAM.Sign(key, hash, nil)
 
 	if err != nil {
-		log.Printf("%v", err)
-		return err
+		return fmt.Errorf("%s: %v", name, err)
 	}
 
-	if !ecdsa.Verify(&priv.PublicKey, hash, r, s) {
-		return fmt.Errorf("invalid ecdsap256 signature")
+	if !ecdsa.Verify(&key.PublicKey, hash, r, s) {
+		return fmt.Errorf("invalid %s signature (hash:%d key:%d bits)", name, size*8, key.D.BitLen())
 	}
 
-	log.Printf("ecdsap256 matches crypto/ecdsa")
+	return
+}
 
-	priv, _ = ecdsa.GenerateKey(ecc.P256k1(), rand.Reader)
-	r, s, err = CAAM.Sign(priv, hash, nil)
-
-	if err != nil {
-		log.Printf("%v", err)
-		return err
+func testSignatureCAAM(log *log.Logger) (err error) {
+	curves := []elliptic.Curve{
+		elliptic.P256(),
+		elliptic.P384(),
+		elliptic.P521(),
+		ecc.P256k1(),
 	}
 
-	if !ecdsa.Verify(&priv.PublicKey, hash, r, s) {
-		return fmt.Errorf("invalid secp256k1 signature")
+	// shorter hashes are left padded, longer ones truncated
+	hashSizes := []int{
+		sha256.Size,
+		sha512.Size384,
+		sha512.Size,
 	}
 
-	log.Printf("secp256k1 matches crypto/ecdsa")
+	for _, curve := range curves {
+		name := curve.Params().Name
+
+		priv, err := ecdsa.GenerateKey(curve, rand.Reader)
+
+		if err != nil {
+			return fmt.Errorf("%s: %v", name, err)
+		}
+
+		zeroPriv, err := leadingZeroKey(curve)
+
+		if err != nil {
+			return fmt.Errorf("%s: %v", name, err)
+		}
+
+		for _, key := range []*ecdsa.PrivateKey{priv, zeroPriv} {
+			for _, size := range hashSizes {
+				if err = sign(name, key, size, log); err != nil {
+					return err
+				}
+			}
+		}
+
+		log.Printf("ecdsa %s matches crypto/ecdsa", name)
+	}
 
 	return
 }

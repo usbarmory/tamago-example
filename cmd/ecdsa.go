@@ -32,7 +32,7 @@ func init() {
 func ecdsaCmd(_ *shell.Interface, arg []string) (res string, err error) {
 	var fn func([]byte) (string, error)
 
-	curve := elliptic.P256()
+	curve := elliptic.P384()
 	priv, _ := ecdsa.GenerateKey(curve, rand.Reader)
 
 	arg = append([]string{fmt.Sprintf("%d", curve.Params().BitSize/8)}, arg...)
@@ -60,5 +60,5 @@ func ecdsaCmd(_ *shell.Interface, arg []string) (res string, err error) {
 		return
 	}
 
-	return cipherCmd(arg, "ecdsap256", fn)
+	return cipherCmd(arg, "ecdsap384", fn)
 }

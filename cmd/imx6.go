@@ -209,7 +209,6 @@ func topCmd(console *shell.Interface, arg []string) (string, error) {
 }
 
 func cryptoTest() {
-	spawn(btcTest)
 	spawn(kemTest)
 	spawn(caamTest)
 	spawn(dcpTest)

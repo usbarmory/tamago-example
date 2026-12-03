@@ -145,7 +145,7 @@ func StartSSHServer(listener net.Listener, newConsole newShellFn) {
 		NoClientAuth: true,
 	}
 
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	key, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 
 	if err != nil {
 		log.Fatal("private key generation error: ", err)
