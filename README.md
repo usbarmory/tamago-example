@@ -93,7 +93,7 @@ cpuidle         (on|off)                                         # CPU idle time
 date            (<time in RFC339 format>)?                       # show/change runtime date and time
 dma             (free|used)?                                     # show allocation of default DMA region
 dns             <host>                                           # resolve domain
-ecdsa           <sec> (soft)?                                    # benchmark CAAM/DCP hardware signing
+ecdsa           <size> <sec> (soft)?                             # benchmark CAAM/DCP hardware signing
 exit, quit                                                       # close session
 go              <expr>                                           # Go stdlib eval (go:build debug)
 hab             <srk table hash>                                 # HAB activation (use with extreme caution)
@@ -103,7 +103,6 @@ help                                                             # this help
 huk                                                              # CAAM/DCP hardware unique key derivation
 i2c             <n> <hex target> <hex addr> <size>               # I²C bus read
 info                                                             # device information
-kem                                                              # benchmark post-quantum KEM
 led             (white|blue) (on|off)                            # LED control
 linux           <zImage> <dtb> <initrd>                          # boot Linux kernel zImage
 ls              (<path>)?                                        # list directory contents
@@ -113,6 +112,8 @@ ntp             <host>                                           # change runtim
 otp             <bank> <word>                                    # OTP fuses display
 peek            <hex addr> <size>                                # memory display (use with caution)
 poke            <hex addr> <hex value>                           # memory write   (use with caution)
+pqdsa           <size> <sec>                                     # benchmark post-quantum ML-DSA
+pqkem           <sec>                                            # benchmark post-quantum ML-KEM
 rand                                                             # gather 32 random bytes
 reboot                                                           # reset device
 rpmb            <n>                                              # MMC RPMB counter read

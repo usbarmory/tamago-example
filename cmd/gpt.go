@@ -45,7 +45,7 @@ const promptTemplate = "<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n<
 
 //go:linkname moveHeap runtime/goos.Hwinit0
 func moveHeap() {
-	microvm.AMD64.ConfigurePDPT(ramStart, ramStart + ramSize, amd64.MemoryRegion)
+	microvm.AMD64.ConfigurePDPT(ramStart, ramStart+ramSize, amd64.MemoryRegion)
 
 	goos.RamStart = ramStart
 	goos.RamSize = ramSize

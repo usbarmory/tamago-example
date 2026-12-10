@@ -21,9 +21,9 @@ import (
 func init() {
 	shell.Add(shell.Cmd{
 		Name:    "ecdsa",
-		Args:    2,
-		Pattern: regexp.MustCompile(`^ecdsa (\d+)( soft)?$`),
-		Syntax:  "<sec> (soft)?",
+		Args:    3,
+		Pattern: regexp.MustCompile(`^ecdsa (\d+) (\d+)( soft)?$`),
+		Syntax:  "<size> <sec> (soft)?",
 		Help:    "benchmark CAAM/DCP hardware signing",
 		Fn:      ecdsaCmd,
 	})
@@ -34,8 +34,6 @@ func ecdsaCmd(_ *shell.Interface, arg []string) (res string, err error) {
 
 	curve := elliptic.P384()
 	priv, _ := ecdsa.GenerateKey(curve, rand.Reader)
-
-	arg = append([]string{fmt.Sprintf("%d", curve.Params().BitSize/8)}, arg...)
 
 	switch {
 	case len(arg[2]) > 0:
@@ -56,7 +54,7 @@ func ecdsaCmd(_ *shell.Interface, arg []string) (res string, err error) {
 			return
 		}
 	default:
-		err = fmt.Errorf("unavailable, use `ecdsa %s soft` to disable hardware acceleration", arg[1])
+		err = fmt.Errorf("unavailable, use `ecdsa %s %s soft` to disable hardware acceleration", arg[0], arg[1])
 		return
 	}
 
