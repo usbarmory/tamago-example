@@ -61,7 +61,6 @@ external libraries:
   * Timer operation.
   * Sleep operation.
   * Random bytes collection (gathered from SoC TRNG on non-emulated runs).
-  * Assorted BTC/ZK proofs crypto tests through btcsuite.
   * Test post-quantum key encapsulation (KEM).
   * Hardware accelerated encryption (on non-emulated runs, if available).
   * Large memory allocation.
