@@ -123,6 +123,7 @@ stackall                                                         # goroutine sta
 tailscale       <auth key> (verbose)?                            # start network servers on Tailscale tailnet
 test                                                             # launch tests
 top             <samples>                                        # show CPU usage
+tropic                                                           # identify TROPIC01 secure element
 uptime                                                           # show system running time
 usdhc           <n> <hex addr> <size>                            # SD/MMC card read
 wormhole        (send <path>|recv <code>)                        # transfer file through magic wormhole

@@ -43,6 +43,14 @@ func init() {
 		MMC = append(MMC, usbarmory.SD)
 	}
 
+	if boardModel == usbarmory.DELTA {
+		shell.Add(shell.Cmd{
+			Name:    "tropic",
+			Help:    "identify TROPIC01 secure element",
+			Fn:      tropicCmd,
+		})
+	}
+
 	MMC = append(MMC, usbarmory.MMC)
 }
 
