@@ -28,10 +28,6 @@ func tropicCmd(_ *shell.Interface, arg []string) (res string, err error) {
 		return "", fmt.Errorf("could not initialize, %v", err)
 	}
 
-	if err = dev.Startup(tropic01.StartupReqReboot); err != nil {
-		return "", fmt.Errorf("could not startup, %v", err)
-	}
-
 	if err = dev.SessionStart(keys.SH0PrivProd0[:], keys.SH0PubProd0[:], 0); err != nil {
 		return "", fmt.Errorf("could not start session, %v", err)
 	}
