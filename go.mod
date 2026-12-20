@@ -20,7 +20,7 @@ require (
 	github.com/usbarmory/go-net v0.0.0-20261201113921-8a8d686c6bd3
 	github.com/usbarmory/rpmb v0.0.0-20260903082159-7bccd4b8a49b
 	github.com/usbarmory/tamago v1.27.6-0.20261215175714-c6b0c9c72629
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.59.1-0.20261204172400-d9f41beb107f
 	golang.org/x/crypto/x509roots/fallback v0.0.0-20261020153306-9f2b28d4331a
 	golang.org/x/term v0.48.0
 	gvisor.dev/gvisor v0.0.0-20261123062844-83df8eae069e
