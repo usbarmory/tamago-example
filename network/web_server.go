@@ -103,6 +103,7 @@ func SetupStaticWebAssets(banner string) {
 	fmt.Fprintf(file, `<li><a href="%s">%s</a></li>`, "/dir", "/dir")
 	fmt.Fprintf(file, `<li><a href="%s">%s</a></li>`, "/debug/pprof", "/debug/pprof")
 	fmt.Fprintf(file, `<li><a href="%s">%s</a></li>`, "/debug/statsviz", "/debug/statsviz")
+	fmt.Fprintf(file, `<li><a href="%s">%s</a></li>`, "/regs", "/regs")
 	fmt.Fprint(file, "</ul></body></html>")
 
 	static := http.FileServer(http.Dir("/"))

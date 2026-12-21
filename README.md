@@ -78,6 +78,7 @@ The web servers expose the following routes:
   * `/dir`: in-memory filesystem test directory (available after `test` is issued)
   * `/debug/pprof`: Go runtime profiling data through [pprof](https://golang.org/pkg/net/http/pprof/)
   * `/debug/statsviz`: Go runtime profiling data through [statsviz](https://github.com/arl/statsviz)
+  * `/regs`: Live register web map through [peek](https://github.com/usbarmory/peek)
 
 The SSH server exposes a console with the following commands (i.MX6UL boards):
 
