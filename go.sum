@@ -220,8 +220,8 @@ github.com/usbarmory/crucible v0.0.0-20261220103431-5c097f0617ee h1:LAqNtnDqmDT1
 github.com/usbarmory/crucible v0.0.0-20261220103431-5c097f0617ee/go.mod h1:oxpkHNRrBNbBbQ7K5YBpCweEz3t4F+2tv+l2wS4VDbM=
 github.com/usbarmory/go-net v0.0.0-20261220103451-5905bdfec897 h1:rcACODAvwz6gIxbXMIVXMTjxtJUCGfDBuT+glWGjzqw=
 github.com/usbarmory/go-net v0.0.0-20261220103451-5905bdfec897/go.mod h1:77rSIlIR7zyPcRCBbnP9PANUSJbU1tRg9DfhKdjeMKE=
-github.com/usbarmory/peek v0.0.0-20261221220035-ac21d0c9f8d5 h1:DBQQsc5EucgSaCNSHvNa4FuhMJi63EakDHaA6UStWyk=
-github.com/usbarmory/peek v0.0.0-20261221220035-ac21d0c9f8d5/go.mod h1:gcrLqr3vuvSSikfcENvB/Yb3i2fYIQcJlQ2VxpN4oYU=
+github.com/usbarmory/peek v0.0.0-20261221223252-358e143a7e52 h1:L0djvCifr/xnHMgPCNUi+K4ZvzHLsQU6PPk/AAT61N4=
+github.com/usbarmory/peek v0.0.0-20261221223252-358e143a7e52/go.mod h1:gcrLqr3vuvSSikfcENvB/Yb3i2fYIQcJlQ2VxpN4oYU=
 github.com/usbarmory/rpmb v0.0.0-20260903082741-fa6a72563433 h1:vwzbV1xQzWwolG0ajRU6VQLbBo4EH2FtsZqv5DmKMKU=
 github.com/usbarmory/rpmb v0.0.0-20260903082741-fa6a72563433/go.mod h1:k6asGjUwhbf8FbWKbwL3nmdcz6oxzPYx3XhoMF19Is8=
 github.com/usbarmory/tamago v1.27.6-0.20261217181017-956a5b4a0f8c h1:fZK9auGPlPiFoEfuTji8m9UzdkxI4eCliEtn8xXBMsk=
