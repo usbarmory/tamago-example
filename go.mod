@@ -18,7 +18,7 @@ require (
 	github.com/usbarmory/armory-boot v0.0.0-20261203115848-0c399a0b5ad5
 	github.com/usbarmory/crucible v0.0.0-20261220103431-5c097f0617ee
 	github.com/usbarmory/go-net v0.0.0-20261220103451-5905bdfec897
-	github.com/usbarmory/peek v0.0.0-20261221214737-9ebef6867201
+	github.com/usbarmory/peek v0.0.0-20261221220035-ac21d0c9f8d5
 	github.com/usbarmory/rpmb v0.0.0-20260903082741-fa6a72563433
 	github.com/usbarmory/tamago v1.27.6-0.20261217181017-956a5b4a0f8c
 	golang.org/x/crypto v0.61.0
